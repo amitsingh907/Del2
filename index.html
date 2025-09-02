@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MS NUMBER SHOTS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'El Messiri', sans-serif;
+      min-height: 100vh;
+      padding: 1rem;
+      background: #1A1A2E;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Neon cycle with pink and purple tones */
+    @keyframes neonCycle {
+      0%   { --neon: #FF69B4; }
+      50%  { --neon: #6B48FF; }
+      100% { --neon: #FF69B4; }
+    }
+
+    .neon-card {
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      background: rgba(26, 26, 46, 0.8);
+      box-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon);
+      animation: neonCycle 6s infinite linear;
+      transition: transform 0.3s ease;
+    }
+
+    .neon-card:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 0 15px var(--neon), 0 0 30px var(--neon);
+    }
+
+    .neon-text {
+      color: var(--neon);
+      text-shadow: 0 0 5px var(--neon), 0 0 10px var(--neon);
+      animation: neonCycle 6s infinite linear;
+    }
+
+    .prediction-number {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #FF69B4;
+      text-shadow: 0 0 10px #FF69B4, 0 0 20px #FF69B4;
+    }
+
+    .chance-button {
+      background: #FF4040;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 1rem;
+      font-weight: 600;
+    }
+
+    .nav-button {
+      background: #2A2A3E;
+      color: #FFFFFF;
+      padding: 0.75rem 1.5rem;
+      border-radius: 1.5rem;
+      margin: 0.5rem 0;
+      width: 100%;
+      text-align: center;
+      transition: background 0.3s;
+    }
+
+    .nav-button:hover {
+      background: #3A3A4E;
+    }
+
+    .stat-card {
+      border-radius: 1.5rem;
+      padding: 1rem;
+      background: rgba(26, 26, 46, 0.8);
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #FF69B4;
+    }
+
+    .history-item {
+      padding: 0.7rem;
+      border-radius: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      animation: fadeIn 0.5s ease;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .win { border-left: 4px solid #39ff14; }
+    .loss { border-left: 4px solid #ff073a; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .prediction-info {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="flex items-center justify-between w-full mb-6">
+  <h1 class="text-2xl font-bold neon-text flex items-center">
+    <span class="mr-2">👑</span> MS NUMBER SHOTS
+  </h1>
+  <button id="refreshBtn" class="px-4 py-2 rounded-lg bg-black border-2 neon-text hover:scale-105 transition">🔄 Refresh</button>
+</div>
+
+<!-- Navigation -->
+<div class="flex flex-col w-full mb-6">
+  <button class="nav-button bg-purple-900 text-white">Home</button>
+  <button class="nav-button">History</button>
+  <button class="nav-button">Analysis</button>
+</div>
+
+<!-- Prediction Card -->
+<div class="neon-card w-full mb-6 text-center">
+  <p class="mb-2 text-lg neon-text">Current Number Prediction</p>
+  <hr class="border-purple-400 w-16 mx-auto mb-4">
+  <p class="mb-2 text-sm text-gray-300">Prediction Complete</p>
+  <button id="chanceBtn" class="chance-button mb-4">Low Chance</button>
+  <p class="prediction-number mb-2" id="predictionNumber">-</p>
+  <p class="text-sm text-gray-300">Timer: <span id="currentPeriod">-</span></p>
+  <p class="text-sm text-gray-300">Current Period: <span id="nextPeriod">-</span></p>
+  <p id="predictionInfo" class="prediction-info">Awaiting AI analysis...</p>
+</div>
+
+<!-- Stats -->
+<div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+  <div class="stat-card">
+    <p class="text-sm text-gray-300">Total Wins</p>
+    <p id="winCount" class="stat-value">0</p>
+  </div>
+  <div class="stat-card">
+    <p class="text-sm text-gray-300">Total Losses</p>
+    <p id="lossCount" class="stat-value">0</p>
+  </div>
+  <div class="stat-card">
+    <p class="text-sm text-gray-300">Win Rate</p>
+    <p id="winRate" class="stat-value">0%</p>
+  </div>
+</div>
+
+<!-- History -->
+<div class="neon-card w-full">
+  <h2 class="text-lg mb-3 neon-text">History</h2>
+  <button id="clearHistory" class="w-full py-2 rounded-lg bg-black border-2 neon-text hover:scale-105 transition mb-3">Clear All History</button>
+  <div id="historyList" class="space-y-2 max-h-[250px] overflow-y-auto"></div>
+</div>
+
+<script>
+const API_URL = "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json?ts";
+const PREDICTION_API = "https://your-ai-model-api/predict"; // Replace with actual AI model API endpoint
+const periodText = document.getElementById("nextPeriod");
+const confidenceText = document.getElementById("chanceBtn");
+const logicText = document.getElementById("predictionNumber");
+const timerText = document.getElementById("currentPeriod");
+const predictionInfo = document.getElementById("predictionInfo");
+const winCountEl = document.getElementById("winCount");
+const lossCountEl = document.getElementById("lossCount");
+const winRateEl = document.getElementById("winRate");
+const historyList = document.getElementById("historyList");
+
+let lastPeriod = null;
+let lastPrediction = null;
+let lastResultShownFor = null;
+let wins = 0, losses = 0;
+let timerSeconds = 60; // Assume 60-second period for WinGo_1M
+let timerInterval;
+
+// Preprocess historical data for AI model
+function preprocessData(data) {
+  const numbers = data.map(item => parseInt(item.number));
+  const bigCount = numbers.filter(n => n >= 5).length;
+  const smallCount = numbers.length - bigCount;
+  const recentNumbers = numbers.slice(-10);
+  const bigProportion = numbers.length > 0 ? bigCount / numbers.length : 0;
+  return {
+    recentNumbers,
+    bigProportion,
+    smallProportion: 1 - bigProportion,
+    lastNumber: numbers[0] || null
+  };
+}
+
+// Simulated AI prediction (replace with actual API call or ML model)
+async function generateAIPrediction(historicalData) {
+  try {
+    const features = preprocessData(historicalData);
+    const bigProbability = features.bigProportion;
+    const prediction = bigProbability >= 0.5 ? Math.floor(Math.random() * 5) + 5 : Math.floor(Math.random() * 5);
+    const confidence = Math.max(bigProbability, 1 - bigProbability);
+    const predictionDetails = `Based on ${Math.round(bigProbability * 100)}% trend`;
+    return {
+      prediction: prediction,
+      confidence: confidence.toFixed(2),
+      info: predictionDetails
+    };
+  } catch (err) {
+    console.error("Prediction error:", err);
+    return { prediction: "ERROR", confidence: 0, info: "Failed to generate prediction" };
+  }
+}
+
+function updateStats() {
+  winCountEl.textContent = wins;
+  lossCountEl.textContent = losses;
+  const total = wins + losses;
+  const rate = total > 0 ? Math.round((wins / total) * 100) : 0;
+  winRateEl.textContent = `${rate}%`;
+}
+
+function addToHistory(period, predicted, actual, number) {
+  const isWin = predicted === actual;
+  const div = document.createElement("div");
+  div.className = `history-item ${isWin ? 'win' : 'loss'}`;
+  div.setAttribute('data-period', period); // Add period ID to prevent duplicates
+  div.innerHTML = `<span>#${period}</span><span>${predicted} → <b>${actual}</b> [${number}]</span><span>${isWin ? '🏆' : '❌'}</span>`;
+  historyList.prepend(div);
+  if (historyList.children.length > 50) historyList.removeChild(historyList.lastChild);
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (timerSeconds <= 0) {
+      timerSeconds = 60; // Reset to 60 seconds for next period
+    }
+    timerSeconds--;
+    const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const secs = String(timerSeconds % 60).padStart(2, "0");
+    timerText.textContent = `00:${mins}:${secs}`;
+  }, 1000);
+}
+
+async function fetchData() {
+  try {
+    const res = await fetch(`${API_URL}=${Date.now()}`);
+    if (!res.ok) throw new Error('Network response was not ok');
+    const data = await res.json();
+    const list = data?.data?.list || [];
+    if (!list.length) {
+      clearInterval(timerInterval);
+      timerText.textContent = "No Data";
+      logicText.textContent = "--";
+      predictionInfo.textContent = "No data available";
+      return;
+    }
+
+    const currentPeriod = list[0].issueNumber;
+
+    // Update history for previous period
+    if (lastPrediction && lastPrediction.period === currentPeriod && lastResultShownFor !== currentPeriod) {
+      const actualNumber = parseInt(list[0].number);
+      if (!historyList.querySelector(`[data-period="${currentPeriod}"]`)) {
+        addToHistory(currentPeriod, lastPrediction.prediction, actualNumber, actualNumber);
+        if (lastPrediction.prediction === actualNumber) wins++;
+        else losses++;
+        updateStats();
+      }
+      lastResultShownFor = currentPeriod;
+    }
+
+    // Generate prediction for current period
+    if (lastPeriod !== currentPeriod) {
+      lastPeriod = currentPeriod;
+      periodText.textContent = currentPeriod; // Display current period
+      logicText.textContent = "Calculating...";
+      confidenceText.textContent = "0%";
+      predictionInfo.textContent = "Analyzing historical data...";
+      timerSeconds = 60; // Reset timer for new period
+      startTimer();
+
+      // Generate AI prediction for current period
+      const { prediction, confidence, info } = await generateAIPrediction(list);
+      lastPrediction = { period: currentPeriod, prediction };
+      confidenceText.textContent = `${Math.round(confidence * 100)}%`;
+      confidenceText.className = `chance-button ${
+        confidence >= 0.7 ? 'bg-green-500' : confidence >= 0.4 ? 'bg-yellow-500' : 'bg-red-500'
+      }`;
+
+      setTimeout(() => {
+        logicText.textContent = prediction;
+        predictionInfo.textContent = info;
+      }, 1000);
+    }
+  } catch (err) {
+    console.error("Fetch error:", err);
+    clearInterval(timerInterval);
+    timerText.textContent = "Error";
+    logicText.textContent = "--";
+    predictionInfo.textContent = "Failed to fetch data";
+  }
+}
+
+document.getElementById("refreshBtn").addEventListener("click", fetchData);
+document.getElementById("clearHistory").addEventListener("click", () => {
+  historyList.innerHTML = "";
+  wins = 0;
+  losses = 0;
+  updateStats();
+});
+
+setInterval(fetchData, 4000);
+fetchData();
+startTimer();
+</script>
+
+</body>
+</html>
